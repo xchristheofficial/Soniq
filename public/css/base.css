@@ -1,0 +1,76 @@
+/* Reset, typography, scrollbars, range inputs. */
+* { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+input, textarea, select { user-select: text; font-family: inherit; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  font-family: var(--font-sans);
+  background-color: var(--bg-base);
+  background-image:
+    radial-gradient(circle at 15% 15%, rgba(157, 78, 221, 0.14), transparent 40%),
+    radial-gradient(circle at 85% 80%, rgba(0, 240, 255, 0.12), transparent 45%);
+  color: var(--text-primary);
+  min-height: 100vh;
+}
+
+a { color: var(--accent-cyan); text-decoration: none; }
+a:hover { text-decoration: underline; }
+
+h1, h2, h3 { letter-spacing: 0.3px; }
+.mono { font-family: var(--font-mono); }
+.muted { color: var(--text-secondary); }
+
+/* Slim dark scrollbars */
+::-webkit-scrollbar { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: rgba(255, 255, 255, 0.02); }
+::-webkit-scrollbar-thumb { background: rgba(255, 255, 255, 0.14); border-radius: 5px; border: 2px solid var(--bg-base); }
+::-webkit-scrollbar-thumb:hover { background: rgba(0, 240, 255, 0.35); }
+
+/* Range sliders */
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  flex: 1;
+  height: 4px;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 2px;
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 12px; height: 12px; border-radius: 50%;
+  background: var(--text-primary); cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+input[type="range"]::-moz-range-thumb {
+  width: 12px; height: 12px; border: none; border-radius: 50%;
+  background: var(--text-primary); cursor: pointer;
+  box-shadow: 0 0 8px rgba(0, 240, 255, 0.6);
+}
+
+/* Text inputs */
+.text-input, select.text-input {
+  background: rgba(5, 6, 9, 0.85);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  color: var(--text-primary);
+  padding: 9px 12px;
+  font-size: 13px;
+  outline: none;
+  width: 100%;
+}
+.text-input:focus { border-color: var(--accent-cyan); box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.15); }
+select.text-input option { background: #12151e; }
+
+.form-error {
+  display: none;
+  background: rgba(255, 42, 133, 0.12);
+  border: 1px solid rgba(255, 42, 133, 0.45);
+  color: #ffb3d1;
+  border-radius: var(--radius-sm);
+  padding: 9px 12px;
+  font-size: 13px;
+}
+.form-error.show { display: block; }

@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explore — SONIQ</title>
+  <link rel="icon" href="/assets/icons/soniq-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body>
+  <nav class="topnav glass">
+    <a class="brand" href="/index.html" style="text-decoration:none">
+      <span class="logo-mark"><img src="/assets/icons/soniq-logo.svg" alt="SONIQ logo"></span>
+      <span class="brand-name">SONIQ STUDIO</span>
+    </a>
+    <span class="topnav-links">
+      <a href="/explore.html" style="color:var(--accent-cyan)">Explore</a>
+      <a href="/studio.html">Studio</a>
+      <span class="nav-auth"></span>
+    </span>
+  </nav>
+
+  <main class="container page-main">
+    <h1 class="section-title">Explore the Feed</h1>
+    <p class="section-sub">Trending sessions from SONIQ creators. Audition instantly, like your favourites, and fork any beat into your own studio.</p>
+
+    <div class="feed-toolbar">
+      <div id="genreFilters" style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="pill active" data-genre="All">All</button>
+      </div>
+      <span class="search-wrap"><input class="text-input" id="feedSearch" type="search" placeholder="Search beats or creators…"></span>
+      <select class="text-input" id="sortSelect" title="Sort feed">
+        <option value="trending">🔥 Trending</option>
+        <option value="new">🆕 Newest</option>
+        <option value="top">♥ Top liked</option>
+      </select>
+    </div>
+
+    <div class="feed-grid" id="feedGrid">
+      <p class="muted">Loading beats…</p>
+    </div>
+
+    <section id="samples">
+      <h2 class="section-title">🎧 Royalty-Free Sample Packs</h2>
+      <p class="section-sub">One-shot previews rendered live by the SONIQ synth engine — the same sounds used inside the Studio.</p>
+      <div class="samples-grid" id="samplesGrid">
+        <p class="muted">Loading samples…</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">SONIQ — community feed, forking, and live collaboration.</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { initExplorePage } from '/js/social/FeedUI.js';
+    initExplorePage();
+  </script>
+</body>
+</html>

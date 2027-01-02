@@ -1,0 +1,104 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SONIQ — Make Beats. Fork the World.</title>
+  <link rel="icon" href="/assets/icons/soniq-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body>
+  <nav class="topnav glass">
+    <a class="brand" href="/index.html" style="text-decoration:none">
+      <span class="logo-mark"><img src="/assets/icons/soniq-logo.svg" alt="SONIQ logo"></span>
+      <span class="brand-name">SONIQ STUDIO <span class="badge">BETA 1.0</span></span>
+    </a>
+    <span class="topnav-links">
+      <a href="/explore.html"><span data-icon="explore"></span> Explore</a>
+      <a href="/studio.html"><span data-icon="studio"></span> Studio</a>
+      <a href="/explore.html#samples">Sample Packs</a>
+      <span class="nav-auth"></span>
+    </span>
+  </nav>
+
+  <main class="container">
+    <section class="hero">
+      <span class="chip">🎛️ Browser DAW · Web Audio · Live Collab</span>
+      <h1 style="margin-top:18px">Make beats.<br>Fork the world.</h1>
+      <p>SONIQ is a glassmorphic studio that runs entirely in your browser — synthesize 808s, glide sub bass, pluck neon synths, record vocals onto the timeline, then publish and let anyone remix your session.</p>
+      <div class="hero-ctas">
+        <a class="btn-primary" href="/studio.html" style="text-decoration:none;font-size:15px;padding:13px 26px"><span data-icon="play"></span> Open the Studio</a>
+        <a class="btn-ghost" href="/explore.html" style="text-decoration:none;font-size:15px;padding:13px 26px"><span data-icon="explore"></span> Explore beats</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat"><b>4</b><span>Tracks</span></div>
+        <div class="stat"><b>16</b><span>Step grid</span></div>
+        <div class="stat"><b>∞</b><span>Forks</span></div>
+        <div class="stat"><b>.WAV</b><span>Export</span></div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">🔥 Trending in the Studio</h2>
+      <p class="section-sub">Real sessions from the community feed. Press play to audition the beat instantly, or fork it straight into your own studio.</p>
+      <div class="feed-grid" id="trendingGrid" style="padding-bottom:24px">
+        <p class="muted">Loading trending beats…</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-title">Everything in one tab</h2>
+      <p class="section-sub">No installs, no plugins — the synths, recorder, mixer and collab transport are all Web Audio.</p>
+      <div class="feature-grid">
+        <div class="feature-card">
+          <span class="emoji">🥁</span>
+          <h3>Live synth engine</h3>
+          <p>808 kicks, snares and hats, gliding sub bass and a filtered saw pluck — synthesized in real time, pattern by pattern.</p>
+        </div>
+        <div class="feature-card">
+          <span class="emoji">🎙️</span>
+          <h3>Record vocals</h3>
+          <p>Arm the vocal track, hit record, and capture your mic straight onto the timeline with a live waveform.</p>
+        </div>
+        <div class="feature-card">
+          <span class="emoji">🍴</span>
+          <h3>Fork &amp; remix</h3>
+          <p>Every public beat can be forked in one click. Credit lineage travels with the session, so remixes build on remixes.</p>
+        </div>
+        <div class="feature-card">
+          <span class="emoji">👥</span>
+          <h3>Co-produce live</h3>
+          <p>Open the same project link with a friend — steps, transport and BPM sync over WebSockets as you jam together.</p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">SONIQ Studio — a BandLab-inspired browser DAW. Built with the Web Audio API.</footer>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { api } from '/js/core/api.js';
+    import { mountAuthNav, refreshStoredUser } from '/js/core/router.js';
+    import { renderBeatCards, bindBeatCardActions } from '/js/social/FeedUI.js';
+    import { injectIcons } from '/js/core/icons.js';
+
+    injectIcons();
+    mountAuthNav();
+    refreshStoredUser().then(() => mountAuthNav());
+
+    const grid = document.getElementById('trendingGrid');
+    bindBeatCardActions(grid);
+    api.feed({ sort: 'trending', limit: 6 })
+      .then((data) => renderBeatCards(grid, data.projects))
+      .catch((err) => { grid.innerHTML = `<p class="muted">${err.message}</p>`; });
+  </script>
+</body>
+</html>

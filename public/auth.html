@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Log in — SONIQ</title>
+  <link rel="icon" href="/assets/icons/soniq-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/feed.css">
+</head>
+<body>
+  <nav class="topnav glass">
+    <a class="brand" href="/index.html" style="text-decoration:none">
+      <span class="logo-mark"><img src="/assets/icons/soniq-logo.svg" alt="SONIQ logo"></span>
+      <span class="brand-name">SONIQ STUDIO</span>
+    </a>
+    <span class="topnav-links">
+      <a href="/explore.html">Explore</a>
+      <a href="/studio.html">Studio</a>
+      <span class="nav-auth"></span>
+    </span>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="auth-card">
+      <div class="brand" style="margin-bottom:14px">
+        <span class="logo-mark"><img src="/assets/icons/soniq-logo.svg" alt="SONIQ logo"></span>
+        <span class="brand-name">SONIQ STUDIO</span>
+      </div>
+      <h1 id="authTitle">Welcome back</h1>
+      <p class="sub" id="authSub">Log in to save beats, publish to the feed, and fork other creators' sessions.</p>
+
+      <div class="auth-tabs">
+        <button class="pill active" id="tabLogin" type="button">Log in</button>
+        <button class="pill" id="tabSignup" type="button">Create account</button>
+      </div>
+
+      <div class="form-error" id="authError" style="margin-bottom:14px"></div>
+
+      <form id="authForm" novalidate>
+        <div class="field" id="displayNameField" style="display:none">
+          <label for="displayName">Display name</label>
+          <input class="text-input" id="displayName" type="text" placeholder="e.g. Neon Waves" autocomplete="name">
+        </div>
+        <div class="field" id="usernameField" style="display:none">
+          <label for="username">Username</label>
+          <input class="text-input" id="username" type="text" placeholder="3-24 chars, letters/numbers/underscore" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="identifier" id="identifierLabel">Email or username</label>
+          <input class="text-input" id="identifier" type="text" placeholder="you@example.com" autocomplete="username">
+        </div>
+        <div class="field">
+          <label for="password">Password</label>
+          <input class="text-input" id="password" type="password" placeholder="At least 6 characters" autocomplete="current-password">
+        </div>
+        <button class="btn-primary" id="authSubmit" type="submit">Log in</button>
+      </form>
+
+      <div class="demo-hint">
+        <span>Just looking? Demo account<br><code>demo@soniq.dev</code> · <code>demo1234</code></span>
+        <button class="btn-ghost" id="demoFill" type="button" style="padding:7px 12px">Autofill demo</button>
+      </div>
+    </div>
+  </div>
+
+  <footer class="site-footer">Save beats, publish, fork, and collab live — all tied to your creator account.</footer>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { api, setToken, setStoredUser } from '/js/core/api.js';
+    import { getParam, nextAfterAuth, mountAuthNav } from '/js/core/router.js';
+
+    mountAuthNav();
+    let mode = getParam('mode') === 'signup' ? 'signup' : 'login';
+
+    const $ = (id) => document.getElementById(id);
+    const errorBox = $('authError');
+
+    function setMode(next) {
+      mode = next;
+      const signup = mode === 'signup';
+      $('tabLogin').classList.toggle('active', !signup);
+      $('tabSignup').classList.toggle('active', signup);
+      $('authTitle').textContent = signup ? 'Join SONIQ' : 'Welcome back';
+      $('authSub').textContent = signup
+        ? 'Create your creator account to save beats, publish, and fork sessions.'
+        : 'Log in to save beats, publish to the feed, and fork other creators\' sessions.';
+      $('authSubmit').textContent = signup ? 'Create account' : 'Log in';
+      $('identifierLabel').textContent = signup ? 'Email address' : 'Email or username';
+      $('identifier').placeholder = signup ? 'you@example.com' : 'you@example.com or username';
+      $('identifier').type = 'text';
+      $('displayNameField').style.display = signup ? '' : 'none';
+      $('usernameField').style.display = signup ? '' : 'none';
+      $('password').autocomplete = signup ? 'new-password' : 'current-password';
+      errorBox.classList.remove('show');
+      document.title = signup ? 'Sign up — SONIQ' : 'Log in — SONIQ';
+    }
+
+    $('tabLogin').addEventListener('click', () => setMode('login'));
+    $('tabSignup').addEventListener('click', () => setMode('signup'));
+    $('demoFill').addEventListener('click', () => {
+      setMode('login');
+      $('identifier').value = 'demo@soniq.dev';
+      $('password').value = 'demo1234';
+      $('password').focus();
+    });
+
+    $('authForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      errorBox.classList.remove('show');
+      const submitBtn = $('authSubmit');
+      submitBtn.disabled = true;
+      try {
+        let data;
+        if (mode === 'signup') {
+          data = await api.signup({
+            username: $('username').value.trim(),
+            email: $('identifier').value.trim(),
+            password: $('password').value,
+            displayName: $('displayName').value.trim(),
+          });
+        } else {
+          data = await api.login({
+            identifier: $('identifier').value.trim(),
+            password: $('password').value,
+          });
+        }
+        setToken(data.token);
+        setStoredUser(data.user);
+        window.location.href = nextAfterAuth();
+      } catch (err) {
+        errorBox.textContent = err.message;
+        errorBox.classList.add('show');
+      } finally {
+        submitBtn.disabled = false;
+      }
+    });
+
+    setMode(mode);
+  </script>
+</body>
+</html>

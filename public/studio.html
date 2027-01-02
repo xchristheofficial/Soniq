@@ -1,0 +1,331 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Studio — SONIQ</title>
+  <link rel="icon" href="/assets/icons/soniq-logo.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/components.css">
+  <link rel="stylesheet" href="/css/studio.css">
+  <link rel="stylesheet" href="/css/piano-roll.css">
+  <link rel="stylesheet" href="/css/mixer.css">
+</head>
+<body class="page-studio">
+
+  <!-- Top Transport Bar -->
+  <header class="studio-header glass">
+    <div class="brand">
+      <a class="logo-mark" href="/index.html" title="SONIQ home"><img src="/assets/icons/soniq-logo.svg" alt="SONIQ logo"></a>
+      <div class="project-info">
+        <h1><input class="project-title-input" id="projectTitle" value="Untitled Midnight Session" maxlength="120" aria-label="Project title"> <span class="badge">BETA 1.0</span></h1>
+        <span class="subtitle">Browser DAW • Cloud Synced • Space = Play</span>
+      </div>
+    </div>
+
+    <div class="transport">
+      <button class="btn-icon" id="btnStop" title="Stop &amp; Rewind">⏹</button>
+      <button class="btn-icon btn-play" id="btnPlay" title="Play / Pause (Space)">▶</button>
+      <button class="btn-icon btn-rec" id="btnRecord" title="Record Vocals (Mic)">●</button>
+
+      <div class="lcd-display">
+        <div class="lcd-item">
+          <span class="lcd-label">BAR.BEAT</span>
+          <span class="lcd-val" id="barDisplay">01.1</span>
+        </div>
+        <div class="lcd-item">
+          <span class="lcd-label">BPM</span>
+          <input type="number" class="bpm-input" id="bpmInput" value="132" min="60" max="200">
+        </div>
+        <div class="lcd-item">
+          <span class="lcd-label">KEY</span>
+          <span class="lcd-val">F# MIN</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <canvas id="visualizer" width="110" height="32"></canvas>
+      <button class="btn-ghost" id="btnSave" title="Save to your account">💾 Save</button>
+      <button class="btn-ghost" id="btnExportWav" title="Render 2 bars to WAV">⬇ WAV</button>
+      <button class="btn-primary" id="btnPublish">Share &amp; Publish</button>
+    </div>
+  </header>
+
+  <!-- Secondary tools -->
+  <div class="studio-tools">
+    <button class="btn-ghost" id="btnPianoRoll" style="padding:7px 13px">🎹 Piano Roll</button>
+    <button class="btn-ghost" id="btnMixer" style="padding:7px 13px">🎚️ Mixer</button>
+    <select class="text-input tool-select" id="genreSelect" title="Genre">
+      <option>Trap</option><option>Amapiano</option><option>House</option>
+      <option>Drill</option><option>Lo-Fi</option><option>Electro</option><option>Other</option>
+    </select>
+    <span class="spacer"></span>
+    <span class="collab-status" id="collabStatus">Collab connecting…</span>
+  </div>
+
+  <!-- Main DAW Workspace -->
+  <div class="workspace">
+    <aside class="track-list">
+      <div class="timeline-corner">
+        <span>Tracks (4)</span>
+        <span class="reset-link" id="btnClearAll">Reset Grid</span>
+      </div>
+
+      <div class="track-header">
+        <div class="track-accent" style="background: var(--accent-cyan);"></div>
+        <div class="track-top">
+          <div class="track-title">🥁 808 Trap Kit</div>
+          <div class="track-controls">
+            <button class="mini-btn mute" data-track="drums" data-action="mute" title="Mute drums">M</button>
+            <button class="mini-btn solo" data-track="drums" data-action="solo" title="Solo drums">S</button>
+          </div>
+        </div>
+        <div class="track-type">SYNTH DRUM ENGINE</div>
+        <div class="slider-row"><span>VOL</span><input type="range" min="0" max="1" step="0.01" value="0.85" data-vol="drums"></div>
+      </div>
+
+      <div class="track-header">
+        <div class="track-accent" style="background: var(--accent-purple);"></div>
+        <div class="track-top">
+          <div class="track-title">🎸 Sub 808 Glide</div>
+          <div class="track-controls">
+            <button class="mini-btn mute" data-track="bass" data-action="mute" title="Mute bass">M</button>
+            <button class="mini-btn solo" data-track="bass" data-action="solo" title="Solo bass">S</button>
+          </div>
+        </div>
+        <div class="track-type">ANALOG SUB BASS</div>
+        <div class="slider-row"><span>VOL</span><input type="range" min="0" max="1" step="0.01" value="0.80" data-vol="bass"></div>
+      </div>
+
+      <div class="track-header">
+        <div class="track-accent" style="background: var(--accent-amber);"></div>
+        <div class="track-top">
+          <div class="track-title">🎹 Neon Pluck</div>
+          <div class="track-controls">
+            <button class="mini-btn mute" data-track="synth" data-action="mute" title="Mute synth">M</button>
+            <button class="mini-btn solo" data-track="synth" data-action="solo" title="Solo synth">S</button>
+          </div>
+        </div>
+        <div class="track-type">POLY WAVE SYNTH</div>
+        <div class="slider-row"><span>VOL</span><input type="range" min="0" max="1" step="0.01" value="0.70" data-vol="synth"></div>
+      </div>
+
+      <div class="track-header">
+        <div class="track-accent" style="background: var(--accent-pink);"></div>
+        <div class="track-top">
+          <div class="track-title">🎙️ Lead Vocal</div>
+          <div class="track-controls">
+            <button class="mini-btn arm active" id="btnArmVocal" title="Arm / disarm mic">R</button>
+            <button class="mini-btn mute" data-track="vocal" data-action="mute" title="Mute vocal take">M</button>
+          </div>
+        </div>
+        <div class="track-type">LIVE MIC INPUT</div>
+        <div class="slider-row"><span>VOL</span><input type="range" min="0" max="1" step="0.01" value="0.90" id="vocalVol"></div>
+      </div>
+    </aside>
+
+    <main class="timeline-area">
+      <div class="ruler" id="ruler">
+        <span>1.1</span><span>1.2</span><span>1.3</span><span>1.4</span>
+        <span>2.1</span><span>2.2</span><span>2.3</span><span>2.4</span>
+        <span>3.1</span><span>3.2</span><span>3.3</span><span>3.4</span>
+        <span>4.1</span><span>4.2</span><span>4.3</span><span>4.4</span>
+      </div>
+      <div class="track-lane" id="lane-drums"></div>
+      <div class="track-lane" id="lane-bass"></div>
+      <div class="track-lane" id="lane-synth"></div>
+      <div class="track-lane">
+        <div class="vocal-region">
+          <canvas id="vocalCanvas" width="900" height="90"></canvas>
+          <div class="vocal-placeholder" id="vocalStatus">
+            <span>🎙️ Click the pink <strong>● Record</strong> button above to capture live microphone audio</span>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Mixer drawer -->
+  <section class="mixer-drawer" id="mixerDrawer">
+    <div class="mixer-head"><h3>🎚️ Mixer — live channel levels</h3></div>
+    <div class="mixer-rows" id="mixerRows"></div>
+  </section>
+
+  <!-- Bottom FX Dock -->
+  <section class="fx-dock glass">
+    <div class="fx-card">
+      <h3><span>⚡ Quick Pattern Generators</span><span style="color: var(--accent-cyan);">Instant Vibe</span></h3>
+      <div class="preset-pills">
+        <button class="pill active" data-preset="trap">Midnight Trap</button>
+        <button class="pill" data-preset="amapiano">Amapiano Bounce</button>
+        <button class="pill" data-preset="house">Deep House</button>
+        <button class="pill" data-preset="drill">UK Drill</button>
+      </div>
+      <p class="fx-hint">Click any step pad to customize your loop live. Pink dots = piano-roll notes.</p>
+    </div>
+
+    <div class="fx-card">
+      <h3><span>🎛️ Vocal Chain FX</span><span style="color: var(--accent-pink);">Auto-Pitch Ready</span></h3>
+      <div class="preset-pills" data-group="Vocal chain">
+        <button class="pill active">Studio Clean</button>
+        <button class="pill">Hyper-Pop Pitch</button>
+        <button class="pill">Lo-Fi Radio</button>
+      </div>
+      <div class="slider-row">
+        <span>SPACE REVERB</span>
+        <input type="range" min="0" max="100" value="35" id="reverbRange">
+        <span id="reverbVal" style="font-family: var(--font-mono); color: var(--accent-cyan);">35%</span>
+      </div>
+    </div>
+
+    <div class="fx-card">
+      <h3><span>🚀 Soniq Mastering</span><span style="color: var(--accent-green);">ACTIVE</span></h3>
+      <div class="preset-pills" data-group="Mastering">
+        <button class="pill active">Club Punch</button>
+        <button class="pill">Streaming Clarity</button>
+        <button class="pill">Tape Warmth</button>
+      </div>
+      <p class="fx-hint">Real-time limiter &amp; saturation drive on the master bus. WAV export renders your loop offline.</p>
+    </div>
+  </section>
+
+  <!-- Piano Roll Modal -->
+  <div class="modal-overlay" id="pianoModal">
+    <div class="modal-card wide" role="dialog" aria-label="Piano roll">
+      <div class="modal-head">
+        <h2>🎹 Piano Roll — Neon Pluck</h2>
+        <button class="btn-icon" id="pianoClose" title="Close">✕</button>
+      </div>
+      <div class="piano-roll-grid" id="pianoGrid"></div>
+      <p class="piano-roll-hint">Click a cell to place a note (F# minor). Notes override the synth's default melody on that step — the pad shows a pink dot. Keys: F#3 root row highlighted.</p>
+      <div class="piano-roll-actions">
+        <button class="btn-ghost danger" id="pianoClear">Clear notes</button>
+        <button class="btn-primary" id="pianoDone">Done</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Publish Modal -->
+  <div class="modal-overlay" id="publishModal">
+    <form class="modal-card" id="publishForm">
+      <div class="modal-head">
+        <h2>🚀 Publish to Feed</h2>
+        <button class="btn-icon" type="button" data-close title="Close">✕</button>
+      </div>
+      <div class="field">
+        <label for="publishTitle">Beat title</label>
+        <input class="text-input" id="publishTitle" maxlength="120" required placeholder="e.g. Midnight Trap Confessions">
+      </div>
+      <div class="field">
+        <label for="publishGenre">Genre</label>
+        <select class="text-input" id="publishGenre">
+          <option>Trap</option><option>Amapiano</option><option>House</option>
+          <option>Drill</option><option>Lo-Fi</option><option>Electro</option><option>Other</option>
+        </select>
+      </div>
+      <p class="fx-hint" style="margin-bottom:16px">Anyone can audition your beat on the feed — and fork it into their own studio. Vocal takes recorded in this session stay on your device (browser blob), the sequencer pattern is what gets published.</p>
+      <div style="display:flex;gap:10px;justify-content:flex-end">
+        <button class="btn-ghost" type="button" data-close>Cancel</button>
+        <button class="btn-primary" type="submit">Publish beat</button>
+      </div>
+    </form>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module">
+    import { store } from '/js/core/store.js';
+    import { api, getToken, getStoredUser, showToast } from '/js/core/api.js';
+    import { projectIdFromUrl, getParam } from '/js/core/router.js';
+    import { initTimeline, applyRemoteStep, applyRemotePattern, setRemoteCursor } from '/js/studio/TimelineUI.js';
+    import { initTransport } from '/js/studio/TransportUI.js';
+    import { initPianoRoll } from '/js/studio/PianoRollUI.js';
+    import { initMixer } from '/js/studio/MixerUI.js';
+    import { CollabClient } from '/js/studio/CollabClient.js';
+    import { initPublishModal } from '/js/social/PublishModal.js';
+
+    const collab = new CollabClient();
+    collab.bindStatus(document.getElementById('collabStatus'));
+
+    const transport = initTransport({ collab });
+    initTimeline({ collab });
+    const piano = initPianoRoll({ collab });
+    document.getElementById('pianoDone')?.addEventListener('click', () => piano.close());
+    initMixer();
+    initPublishModal();
+
+    collab.onmessage = (msg) => {
+      switch (msg.type) {
+        case 'step': applyRemoteStep(msg); break;
+        case 'pattern': applyRemotePattern(msg.tracks); break;
+        case 'transport':
+          if (msg.action === 'play') transport.play({ remote: true });
+          else transport.stop({ remote: true });
+          break;
+        case 'bpm': transport.setBpm(msg.bpm, { remote: true }); break;
+        case 'cursor': setRemoteCursor(msg.track, msg.step); break;
+        default: break;
+      }
+    };
+
+    async function boot() {
+      const pid = projectIdFromUrl();
+      const forkId = Number.parseInt(getParam('forkId') || '', 10);
+      let room = 'lobby';
+      if (!pid && Number.isInteger(forkId) && forkId > 0) {
+        try {
+          if (getToken()) {
+            const { project } = await api.forkProject(forkId);
+            history.replaceState({}, '', `/studio.html?projectId=${project.id}`);
+            store.loadProject(project);
+            room = `project-${project.id}`;
+            showToast(`Forked "${project.title}" into your studio!`);
+          } else {
+            const { project } = await api.getProject(forkId);
+            store.loadProject({ ...project, id: null, published: false, title: `${project.title} (Remix)` });
+            showToast('Fork loaded as an unsaved copy — log in and hit Save to keep your remix.');
+          }
+        } catch (err) {
+          showToast(err.message);
+        }
+      } else if (pid) {
+        try {
+          const { project } = await api.getProject(pid);
+          store.loadProject(project);
+          room = `project-${pid}`;
+          showToast(`Loaded "${project.title}" — happy producing 🎛️`);
+        } catch (err) {
+          showToast(err.message);
+        }
+      } else {
+        const pendingRaw = localStorage.getItem('soniq_pending_project');
+        if (pendingRaw && getToken()) {
+          try {
+            const pending = JSON.parse(pendingRaw);
+            localStorage.removeItem('soniq_pending_project');
+            store.loadProject({ ...pending, id: null });
+            showToast('Restored your unsaved beat — hit Save to keep it.');
+          } catch { /* corrupted stash ignored */ }
+        }
+      }
+      const titleInput = document.getElementById('projectTitle');
+      if (titleInput) titleInput.value = store.state.title;
+      const genreSelect = document.getElementById('genreSelect');
+      if (genreSelect) genreSelect.value = store.state.genre;
+      const bpmInput = document.getElementById('bpmInput');
+      if (bpmInput) bpmInput.value = store.state.bpm;
+
+      const roomParam = getParam('room');
+      if (roomParam) room = roomParam;
+      collab.connect(room, { name: getStoredUser()?.username });
+    }
+
+    boot();
+  </script>
+</body>
+</html>
